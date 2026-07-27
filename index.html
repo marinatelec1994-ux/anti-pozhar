@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анти-Пожар: Тренажёр управления рисками в 2ГИС</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        .af-simulator {
+            --shadow-color: #37AE97;
+            --shadow-dark: #145044;
+            --bg-color: #f4f4f0;
+            --card-bg: #FFFFFF;
+            --text-color: #000000;
+            --border-style: 3px solid #000000;
+            --accent-white: #FFFFFF;
+            --accent-gray: #E8E8E8;
+            --accent-red: #FF4D4D;
+            --highlight-correct: #D4EDDA;
+            --highlight-wrong: #F8D7DA;
+            
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 12px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Montserrat', sans-serif;
+            line-height: 1.4;
+            border-radius: 8px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 768px) {
+            .af-simulator {
+                aspect-ratio: 16 / 9;
+            }
+        }
+
+        .af-simulator * {
+            box-sizing: border-box;
+        }
+
+        .af-simulator .neo-sticker {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border: var(--border-style);
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 900;
+            margin-right: 6px;
+            flex-shrink: 0;
+            vertical-align: middle;
+            line-height: 1;
+        }
+
+        .af-simulator .neo-sticker.teal {
+            background-color: var(--shadow-color);
+            color: #FFFFFF;
+            box-shadow: 3px 3px 0px var(--shadow-dark);
+        }
+
+        .af-simulator .neo-sticker.yellow {
+            background-color: var(--accent-yellow);
+            color: #000000;
+            box-shadow: 3px 3px 0px #000000;
+        }
+
+        .af-simulator .neo-sticker.red {
+            background-color: var(--accent-red);
+            color: #FFFFFF;
+            box-shadow: 3px 3px 0px #000000;
+        }
+
+        .af-simulator .neo-sticker.gray {
+            background-color: var(--accent-gray);
+            color: #000000;
+            box-shadow: 3px 3px 0px #000000;
+        }
+
+        .af-simulator .neo-box {
+            background-color: var(--card-bg);
+            border: var(--border-style);
+            box-shadow: 4px 4px 0px var(--shadow-color);
+            border-radius: 4px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .af-simulator .neo-btn {
+            background-color: var(--card-bg);
+            border: var(--border-style);
+            box-shadow: 4px 4px 0px var(--shadow-color);
+            font-weight: 700;
+            font-size: 12px;
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            letter-spacing: 0.5px;
+            font-family: 'Montserrat', sans-serif;
+            touch-action: manipulation;
+            text-align: center;
+        }
+
+        .af-simulator .neo-btn:hover {
+            background-color: #f0f0f0;
+        }
+
+        .af-simulator .neo-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0px 0px 0px var(--shadow-color);
+        }
+
+        .af-simulator .neo-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: 4px 4px 0px var(--shadow-color) !important;
+        }
+
+        .af-simulator .neo-btn-action {
+            background-color: #37AE97 !important;
+            color: #FFFFFF !important;
+            box-shadow: 4px 4px 0px #145044 !important;
+        }
+
+        .af-simulator .neo-btn-action:hover {
+            background-color: #2d9682 !important;
+        }
+
+        .af-simulator .neo-btn-action:active {
+            transform: translate(4px, 4px) !important;
+            box-shadow: 0px 0px 0px #145044 !important;
+        }
+
+        .af-simulator .neo-btn-action:disabled {
+            opacity: 0.6 !important;
+            cursor: not-allowed !important;
+            transform: none !important;
+            box-shadow: 4px 4px 0px #145044 !important;
+        }
+
+        .af-simulator .neo-btn-nav {
+            background-color: var(--accent-gray);
+            color: #000;
+            font-size: 11px;
+            padding: 6px 10px;
+            margin-bottom: 8px;
+            box-shadow: 3px 3px 0px #000;
+        }
+
+        .af-simulator header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            background-color: var(--accent-yellow);
+            padding: 10px 12px;
+        }
+
+        .af-simulator h1, .af-simulator h2, .af-simulator h3 {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+        }
+
+        .af-simulator h1 {
+            font-size: 16px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .af-simulator .stats-container {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .af-simulator .stat-badge {
+            background: var(--card-bg);
+            border: var(--border-style);
+            padding: 6px 10px;
+            font-weight: 700;
+            font-size: 11px;
+            box-shadow: 3px 3px 0px #000;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .af-simulator .section-title {
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            border-bottom: var(--border-style);
+            padding-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .af-simulator .section-tag-btn {
+            font-size: 11px;
+            background: #E8E8E8;
+            padding: 4px 8px;
+            border: 2px solid #000;
+            cursor: pointer;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: background 0.2s;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .af-simulator .section-tag-btn:hover {
+            background: #D8D8D8;
+        }
+
+        .af-simulator .instruction-card {
+            background-color: #F9F9F7;
+            border: 2px dashed #000;
+            padding: 12px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .af-simulator .summary-reminder {
+            background-color: #FFF9D2;
+            border: 2px solid #000;
+            padding: 8px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .af-simulator .checklist-container {
+            background: #FAFAFA;
+            padding: 10px;
+            border: 2px solid #000;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+
+        .af-simulator .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 6px 6px;
+            margin: 4px 0;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 500;
+            transition: background 0.2s ease;
+        }
+
+        .af-simulator .checklist-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin-top: 2px;
+            accent-color: #000;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .af-simulator .checklist-item label {
+            cursor: pointer;
+            display: block;
+            font-size: 11px;
+        }
+
+        .af-simulator .checklist-item .hint {
+            display: none;
+            font-size: 10px;
+            margin-top: 4px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .af-simulator .item-correct-needed {
+            background-color: var(--highlight-correct);
+            border: 1px solid #28A745;
+        }
+
+        .af-simulator .item-wrong-needed {
+            background-color: var(--highlight-wrong);
+            border: 1px solid #DC3545;
+        }
+
+        .af-simulator .action-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .af-simulator .feedback-box {
+            padding: 10px;
+            border: var(--border-style);
+            margin-top: 10px;
+            background-color: var(--accent-gray);
+            color: #000;
+            font-size: 11px;
+            font-weight: 500;
+            line-height: 1.4;
+            display: none;
+            border-radius: 4px;
+        }
+
+        .af-simulator .classifier-card {
+            background: var(--card-bg);
+            border: var(--border-style);
+            padding: 10px;
+            margin-bottom: 10px;
+            box-shadow: 4px 4px 0px var(--shadow-color);
+            border-radius: 4px;
+        }
+
+        .af-simulator .classifier-card.card-correct {
+            box-shadow: 4px 4px 0px #28A745;
+            border-color: #28A745;
+        }
+
+        .af-simulator .classifier-card.card-wrong {
+            box-shadow: 4px 4px 0px #DC3545;
+            border-color: #DC3545;
+        }
+
+        .af-simulator .select-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .af-simulator select {
+            width: 100%;
+            padding: 6px 8px;
+            border: var(--border-style);
+            background: white;
+            font-weight: 600;
+            font-size: 11px;
+            font-family: 'Montserrat', sans-serif;
+            outline: none;
+            cursor: pointer;
+            border-radius: 4px;
+            touch-action: manipulation;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .af-simulator select.select-correct {
+            background-color: var(--highlight-correct);
+            border-color: #28A745;
+        }
+
+        .af-simulator select.select-wrong {
+            background-color: var(--highlight-wrong);
+            border-color: #DC3545;
+        }
+
+        .af-simulator select.select-neutral {
+            background-color: #F0F0F0;
+            border-color: #888;
+        }
+
+        .af-simulator .inline-explain {
+            display: none;
+            margin-top: 10px;
+            padding: 8px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 1.4;
+            border: 2px solid #000;
+        }
+
+        .af-simulator .inline-explain.explain-correct {
+            background-color: var(--highlight-correct);
+        }
+
+        .af-simulator .inline-explain.explain-wrong {
+            background-color: var(--highlight-wrong);
+        }
+
+        .af-simulator .hidden {
+            display: none !important;
+        }
+
+        .af-simulator .progress-bar {
+            width: 100%;
+            height: 10px;
+            border: var(--border-style);
+            background: #fff;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .af-simulator .progress-fill {
+            height: 100%;
+            background: var(--shadow-color);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .af-simulator .badge-type {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 8px;
+            border: var(--border-style);
+            font-size: 10px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            background: var(--accent-yellow);
+            text-transform: uppercase;
+            border-radius: 3px;
+            box-shadow: 2px 2px 0px #000;
+        }
+
+        @media (max-width: 767px) {
+            .af-simulator { 
+                padding: 8px;
+                max-width: 100%;
+            }
+            .af-simulator h1 { 
+                font-size: 14px;
+                width: 100%;
+            }
+            .af-simulator .neo-btn { 
+                width: 100%;
+                font-size: 11px;
+                padding: 8px 10px;
+            }
+            .af-simulator .select-group { 
+                grid-template-columns: 1fr;
+            }
+            .af-simulator .stats-container {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .af-simulator .stat-badge {
+                font-size: 10px;
+                padding: 5px 8px;
+            }
+            .af-simulator .section-title {
+                font-size: 12px;
+            }
+            .af-simulator .instruction-card {
+                font-size: 11px;
+                padding: 10px;
+            }
+            .af-simulator .checklist-item {
+                font-size: 10px;
+            }
+            .af-simulator .checklist-item label {
+                font-size: 10px;
+            }
+            .af-simulator .neo-box {
+                padding: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .af-simulator h1 {
+                font-size: 13px;
+            }
+            .af-simulator .stat-badge {
+                font-size: 9px;
+                padding: 4px 6px;
+            }
+            .af-simulator .neo-sticker {
+                width: 24px;
+                height: 24px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="af-simulator" id="simulator-root">
+        <header class="neo-box">
+            <h1><span class="neo-sticker red">🔥</span> Анти-Пожар: Риски в 2ГИС</h1>
+            <div class="stats-container">
+                <div class="stat-badge"><span class="neo-sticker teal" style="width:20px; height:20px; font-size:12px; margin-right:3px;">♥</span> Здоровье: <span id="health-val">100</span> HP</div>
+                <div class="stat-badge"><span class="neo-sticker yellow" style="width:20px; height:20px; font-size:12px; margin-right:3px;">⏱</span> Запас: <span id="sp-val">40</span> SP</div>
+            </div>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <main id="app-container" style="flex: 1;">
+
+            <!-- ================= ЭТАП 1 ================= -->
+            <section id="stage-1" class="stage-section">
+                <div class="neo-box">
+                    <div class="section-title">
+                        <span>Этап 1: Входной контроль задач</span>
+                        <span id="stage1-step-tag" class="section-tag-btn" onclick="showStage1Intro()">Инструкция</span>
+                    </div>
+
+                    <div id="stage1-intro" class="instruction-card">
+                        <h3 style="font-size: 14px; margin-bottom: 8px; display:flex; align-items:center;"><span class="neo-sticker teal">◎</span> Что нужно делать:</h3>
+                        <p style="margin-bottom: 8px;">
+                            Ты проводишь планирование спринта. Перед тобой 3 задачи из бэклога. Проведи их через фильтр «входного контроля» (Definition of Ready).
+                        </p>
+                        <b>Порядок действий:</b>
+                        <ol style="margin-left: 20px; margin-top: 4px; margin-bottom: 8px;">
+                            <li>Внимательно прочитай описание задачи.</li>
+                            <li>Отметь галочками те критерии, которые <b>уже выполнены</b>.</li>
+                            <li>Выбери одно из трёх управленческих решений:
+                                <ul style="margin-left: 15px; margin-top: 3px;">
+                                    <li><b>«Взять в спринт»</b> — если готовы ВСЕ 5 пунктов.</li>
+                                    <li><b>«В Blocked & Разведка»</b> — если есть дефицит информации для оценки.</li>
+                                    <li><b>«Отклонить»</b> — если задача полностью «сырая».</li>
+                                </ul>
+                            </li>
+                        </ol>
+                        <button class="neo-btn neo-btn-action" onclick="startStage1Tasks()" style="width: 100%; margin-top: 8px;">
+                            <span class="neo-sticker teal" style="width:20px; height:20px; font-size:12px; margin-right:4px; box-shadow: 2px 2px 0px #145044;">➤</span> Начать выполнение заданий
+                        </button>
+                    </div>
+                    
+                    <div id="stage1-task-container" class="hidden"></div>
+                </div>
+            </section>
+
+            <!-- ================= ЭТАП 2 ================= -->
+            <section id="stage-2" class="stage-section hidden">
+                <div class="neo-box">
+                    <div class="section-title">
+                        <span>Этап 2: Классификатор рисков</span>
+                        <span id="stage2-step-tag" class="section-tag-btn" onclick="showStage2Intro()">Инструкция</span>
+                    </div>
+
+                    <div id="stage2-intro" class="instruction-card">
+                        <h3 style="font-size: 14px; margin-bottom: 8px; display:flex; align-items:center;"><span class="neo-sticker teal">◎</span> Что нужно делать:</h3>
+                        <p style="margin-bottom: 8px;">
+                            Научись отличать <b>«Изменение скоупа»</b> (новые хотелки) от настоящих <b>«Рисков»</b>, а также классифицировать риски по типу и предсказуемости.
+                        </p>
+                        <b>Порядок действий:</b>
+                        <ol style="margin-left: 20px; margin-top: 4px; margin-bottom: 8px;">
+                            <li>Для каждого из 4 событий определи <b>Сущность</b>.</li>
+                            <li>Если это «Изменение скоупа», остальные поля заблокируются.</li>
+                            <li>Если это «Риск», укажи его <b>Тип</b> и <b>Категорию</b>.</li>
+                        </ol>
+                        <button class="neo-btn neo-btn-action" onclick="startStage2Tasks()" style="width: 100%; margin-top: 8px;">
+                            <span class="neo-sticker teal" style="width:20px; height:20px; font-size:12px; margin-right:4px; box-shadow: 2px 2px 0px #145044;">➤</span> Перейти к классификатору
+                        </button>
+                    </div>
+
+                    <div id="stage2-task-container" class="hidden">
+                        <button class="neo-btn neo-btn-nav" onclick="showStage2Intro()">← Назад к инструкции</button>
+                        
+                        <div class="summary-reminder">
+                            <span class="neo-sticker yellow" style="width:20px; height:20px; font-size:12px; margin-right:4px; margin-top:2px;">!</span>
+                            <span><b>Заполни все поля.</b> Кнопка проверки станет активной, когда все события будут классифицированы.</span>
+                        </div>
+
+                        <div id="stage2-tasks"></div>
+
+                        <button id="check-stage2-btn" class="neo-btn neo-btn-action hidden" onclick="processStage2Results()" style="width: 100%; margin-top: 10px;">
+                            <span class="neo-sticker teal" style="width:20px; height:20px; font-size:12px; margin-right:4px; box-shadow: 2px 2px 0px #145044;">✔</span> Проверить классификацию
+                        </button>
+
+                        <button class="neo-btn neo-btn-action hidden" id="to-stage3-btn" onclick="goToStage3()" style="margin-top: 10px; width: 100%;">
+                            <span class="neo-sticker teal" style="width:20px; height:20px; font-size:12px; margin-right:4px; box-shadow: 2px 2px 0px #145044;">➤</span> Перейти к 3 этапу: Кризис-менеджмент
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= ЭТАП 3 ================= -->
+            <section id="stage-3" class="stage-section hidden">
+                <div class="neo-box">
+                    <div class="section-title">
+                        <span>Этап 3: Кризисный менеджмент</span>
+                        <span id="stage3-step-tag" class="section-tag-btn" onclick="showStage3Intro()">Инструкция</span>
+                    </div>
+
+                    <div id="stage3-intro" class="instruction-card">
+                        <h3 style="font-size: 14px; margin-bottom: 8px; display:flex; align-items:center;"><span class="neo-sticker teal">◎</span> Что нужно делать:</h3>
+                        <p style="margin-bottom: 8px;">
+                            В процессе разработки сработали рисковые сценарии. Прими решения в роли лида, чтобы сохранить здоровье команды и границы спринта.
+                        </p>
+                        <button class="neo-btn neo-btn-action" onclick="startStage3Tasks()" style="width: 100%; margin-top: 8px;">
+                            <span class="neo-sticker teal" style="width:20px; height:20px; font-size:12px; margin-right:4px; box-shadow: 2px 2px 0px #145044;">➤</span> Начать симуляцию кризисов
+                        </button>
+                    </div>
+
+                    <div id="stage3-task-container" class="hidden"></div>
+                </div>
+            </section>
+
+            <!-- ================= ЭТАП 4: ИТОГИ ================= -->
+            <section id="stage-4" class="stage-section hidden">
+                <div class="neo-box">
+                    <div class="section-title">
+                        <span><span class="neo-sticker yellow" style="margin-right: 8px;">★</span> Итоговый отчёт</span>
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                        <div class="stat-badge" style="font-size: 13px; padding: 8px 10px;">
+                            Финальное здоровье: <span id="final-health">0</span> HP
+                        </div>
+                        <div class="stat-badge" style="font-size: 13px; padding: 8px 10px;">
+                            Остаток Story Points: <span id="final-sp">0</span> SP
+                        </div>
+                    </div>
+
+                    <h3 style="margin-bottom: 8px; font-size: 14px; text-transform: uppercase;">Разбор результатов:</h3>
+                    
+                    <div class="neo-box" style="background: var(--accent-gray); margin-bottom: 8px; box-shadow: 3px 3px 0px #000; padding: 10px;">
+                        <b style="display:flex; align-items:center; margin-bottom:4px; font-size: 12px;"><span class="neo-sticker teal" style="width:20px; height:20px; font-size:12px; margin-right:6px;">+</span> Что получилось хорошо:</b>
+                        <p id="feedback-positive" style="font-size: 11px; margin-left: 26px;">
+                            Ты успешно прошел все этапы симулятора и отработал ключевые принципы управления рисками!
+                        </p>
+                    </div>
+
+                    <div class="neo-box" style="background: var(--accent-gray); margin-bottom: 8px; box-shadow: 3px 3px 0px #000; padding: 10px;">
+                        <b style="display:flex; align-items:center; margin-bottom:4px; font-size: 12px;"><span class="neo-sticker yellow" style="width:20px; height:20px; font-size:12px; margin-right:6px;">!</span> Точки внимания:</b>
+                        <ul id="feedback-errors" style="margin-left: 26px; margin-top: 0; font-size: 11px;"></ul>
+                    </div>
+
+                    <div class="neo-box" style="background: var(--accent-yellow); margin-bottom: 10px; box-shadow: 3px 3px 0px #000; padding: 10px;">
+                        <b style="display:flex; align-items:center; margin-bottom:4px; font-size: 12px;"><span class="neo-sticker teal" style="width:20px; height:20px; font-size:12px; margin-right:6px;">⚙</span> Главные правила работы с рисками в 2ГИС:</b>
+                        <ol style="margin-left: 26px; margin-top: 0; font-size: 11px; line-height: 1.5;">
+                            <li><b>Дефицит информации</b> решается вопросом к постановщику или отправкой в Blocked. Не гадай при оценке!</li>
+                            <li><b>Неопределённость</b> снимается исследованием (Spike/Time-box) или повышенной оценкой задачи.</li>
+                            <li><b>Буфер на риски</b> — это резерв на случай аварий. Его КАТЕГОРИЧЕСКИ нельзя отдавать под новые «хотелки».</li>
+                        </ol>
+                    </div>
+
+                    <button class="neo-btn neo-btn-action" onclick="location.reload()" style="width: 100%;">
+                        <span class="neo-sticker gray" style="width:20px; height:20px; font-size:12px; margin-right:4px; box-shadow: 2px 2px 0px #000;">↻</span> Пройти тренажёр заново
+                    </button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const state = {
+            health: 100,
+            sp: 40,
+            stage: 1,
+            stage1Index: 0,
+            stage3Index: 0,
+            errors: [],
+            stage1Answers: {},
+            stage2Evaluated: false,
+            stage3Answers: {}
+        };
+
+        function scrollToSimulator() {
+            const el = document.getElementById('simulator-root');
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        const stage1Data = [
+            {
+                id: 't1',
+                title: 'Интеграция слоя парковок с новым API стороннего партнёра',
+                desc: 'Продакт хочет отображать занятость шлагбаумных парковок. Партнёр прислал черновик документации без доступного тестового контура. Неизвестно, выдержит ли сервер нагрузку, и не описаны сценарии поведения при таймаутах. Оценка команды — 4 Story Points.',
+                criteria: {
+                    goal: { val: true, hint: 'Бизнес-цель прозрачна: показывать статус занятости.' },
+                    data: { val: false, hint: 'Вводные неполные: отсутствует тестовый контур и финальная документация.' },
+                    deps: { val: true, hint: 'Зависимость от внешнего партнёра чётко выделена.' },
+                    accept: { val: false, hint: 'Критерии приёмки отсутствуют: не описана обработка таймаутов.' },
+                    estimation: { val: true, hint: 'Команда дала предварительную оценку.' }
+                },
+                correctAction: 'blocked',
+                actionReason: 'Из-за дефицита информации по API задачу нельзя сразу брать в разработку. Правильное решение — перевести в Blocked и запустить 2-дневное исследование (Spike) для проверки контракта API.'
+            },
+            {
+                id: 't2',
+                title: 'Виджет «Строение и входы» для карточки компании',
+                desc: 'Полностью проработанный тикет. Приложены утверждённые Figma-макеты, готова Swagger-документация API, описаны UX-сценарии и критерии приёмки для QA. Оценка команды — 5 Story Points.',
+                criteria: {
+                    goal: { val: true, hint: 'Бизнес-цель понятна и согласована.' },
+                    data: { val: true, hint: 'Макеты Figma и Swagger API приложены и актуальны.' },
+                    deps: { val: true, hint: 'Смежные сервисы готовы к интеграции.' },
+                    accept: { val: true, hint: 'Критерии приёмки и тестовые сценарии подробно описаны.' },
+                    estimation: { val: true, hint: 'Оценка 5 SP выставлена.' }
+                },
+                correctAction: 'sprint',
+                actionReason: 'Задача полностью соответствует критериям готовности (Definition of Ready). Все 5 пунктов чек-листа выполнены, её можно без опасений брать в спринт.'
+            },
+            {
+                id: 't3',
+                title: '«Сделать поиск в справочнике быстрее и красивее»',
+                desc: 'Тикет создан во время созвона. Описание состоит из одной фразы. Нет конкретных метрик, нет новых макетов, зависимости не определены, оценка командой не проводилась.',
+                criteria: {
+                    goal: { val: false, hint: 'Бизнес-цель размыта: отсутствует измеримая метрика.' },
+                    data: { val: false, hint: 'Нет макетов и архитектурного решения.' },
+                    deps: { val: false, hint: 'Зависимости от сервиса поиска не исследованы.' },
+                    accept: { val: false, hint: 'Критерии приёмки полностью отсутствуют.' },
+                    estimation: { val: false, hint: 'Оценка команды отсутствует.' }
+                },
+                correctAction: 'reject',
+                actionReason: 'Задача абсолютно «сырая». Взять ее в спринт — значит гарантированно получить заблокированный тикет. Задача отклоняется и возвращается постановщику до проработки.'
+            }
+        ];
+
+        const stage2Data = [
+            {
+                id: 'c1',
+                title: 'Коммерческий отдел просит срочно добавить новый рекламный баннер на карту за день до релиза',
+                isScopeChange: true,
+                type: 'none',
+                category: 'none',
+                explain: 'Это «Изменение скоупа» (новые хотелки). Поступил новый запрос на доработку. На такие задачи нельзя расходовать буфер рисков.'
+            },
+            {
+                id: 'c2',
+                title: 'Ведущий разработчик слоя навигации может уйти на плановый больничный во время спринта',
+                isScopeChange: false,
+                type: 'team',
+                category: 'foreseen',
+                explain: 'Это командный предвиденный риск. О возможном отсутствии сотрудника известно из контекста или графика.'
+            },
+            {
+                id: 'c3',
+                title: 'Внешний картографический провайдер-партнёр неожиданно изменит формат гео-данных',
+                isScopeChange: false,
+                type: 'external',
+                category: 'unforeseen',
+                explain: 'Это внешний непредвиденный риск. Событие во внешней среде, которое сложно спрогнозировать заранее.'
+            },
+            {
+                id: 'c4',
+                title: 'База данных геокодера может не выдержать пиковой нагрузки в праздник из-за известного легаси-кода',
+                isScopeChange: false,
+                type: 'technical',
+                category: 'foreseen',
+                explain: 'Это технический предвиденный риск. Проблема обусловлена известным архитектурным долгом системы.'
+            }
+        ];
+
+        const stage3Data = [
+            {
+                id: 's1',
+                title: '<span class="neo-sticker red" style="width:24px; height:24px; font-size:14px;">⚡</span> Кризис 1: Задержка сервиса маршрутизации',
+                desc: 'Идёт 4-й день спринта. Смежная команда гео-сервисов сообщила, что задерживает готовность API пешеходных маршрутов на 3 дня. Твоя фронтенд-задача заблокирована.',
+                options: [
+                    {
+                        id: 'a',
+                        text: 'Попросить разработчика переключаться между другими задачами и работать сверхурочно, когда API отдадут.',
+                        correct: false,
+                        hpPen: 20,
+                        spPen: 5,
+                        feedback: 'Неоптимальное решение! Постоянное переключение контекста и сверхурочная работа приводят к выгоранию и багам.'
+                    },
+                    {
+                        id: 'b',
+                        text: 'Перевести задачу в Blocked, создать подзадачу-разведку (Spike) для проверки моков API, а разработчика переключить на задачу из бэклога.',
+                        correct: true,
+                        hpPen: 0,
+                        spPen: 0,
+                        feedback: 'Отличное управленческое решение! Ты изолировал блокер, сохранил фокус разработчика и уберёг команду от хаоса.'
+                    }
+                ]
+            },
+            {
+                id: 's2',
+                title: '<span class="neo-sticker red" style="width:24px; height:24px; font-size:14px;">⚡</span> Кризис 2: Требование стейкхолдера',
+                desc: 'Пришёл продакт-менеджер и просит добавить в текущий спринт праздничные иконки на карту, аргументируя: «У вас же есть заложенный буфер рисков на 5 SP, давайте его задействуем!»',
+                options: [
+                    {
+                        id: 'a',
+                        text: 'Уступить продакт-менеджеру и взять иконки в работу за счёт буфера рисков.',
+                        correct: false,
+                        hpPen: 25,
+                        spPen: 5,
+                        feedback: 'Ошибка! Буфер на риски — это подушка безопасности на случай аварий, а не фонд на бесплатные фичи.'
+                    },
+                    {
+                        id: 'b',
+                        text: 'Аргументированно объяснить, что буфер предназначен только для рисков. Предложить замену задачи или перенос иконок на следующий спринт.',
+                        correct: true,
+                        hpPen: 0,
+                        spPen: 0,
+                        feedback: 'Идеально! Ты отстоял границы спринта, защитил команду и грамотно объяснил разницу между риском и изменением скоупа.'
+                    }
+                ]
+            }
+        ];
+
+        function updateStats() {
+            document.getElementById('health-val').innerText = Math.max(0, state.health);
+            document.getElementById('sp-val').innerText = Math.max(0, state.sp);
+            
+            let progress = 0;
+            if (state.stage === 1) progress = 10 + (state.stage1Index / stage1Data.length) * 25;
+            if (state.stage === 2) progress = 45;
+            if (state.stage === 3) progress = 70 + (state.stage3Index / stage3Data.length) * 20;
+            if (state.stage === 4) progress = 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        function startStage1Tasks() {
+            document.getElementById('stage1-intro').classList.add('hidden');
+            document.getElementById('stage1-task-container').classList.remove('hidden');
+            renderStage1Task();
+            scrollToSimulator();
+        }
+
+        function showStage1Intro() {
+            document.getElementById('stage1-intro').classList.remove('hidden');
+            document.getElementById('stage1-task-container').classList.add('hidden');
+            document.getElementById('stage1-step-tag').innerText = 'Инструкция';
+            scrollToSimulator();
+        }
+
+        function renderStage1Task() {
+            const container = document.getElementById('stage1-task-container');
+            const task = stage1Data[state.stage1Index];
+            document.getElementById('stage1-step-tag').innerText = `Задача ${state.stage1Index + 1} из ${stage1Data.length}`;
+
+            const savedAns = state.stage1Answers[task.id];
+
+            let navBackBtn = state.stage1Index > 0 
+                ? `<button class="neo-btn neo-btn-nav" onclick="prevStage1Task()">← Предыдущее задание</button>` 
+                : `<button class="neo-btn neo-btn-nav" onclick="showStage1Intro()">← Назад к инструкции</button>`;
+
+            container.innerHTML = `
+                ${navBackBtn}
+                <div class="summary-reminder">
+                    <span class="neo-sticker yellow" style="width:20px; height:20px; font-size:12px; margin-right:4px; margin-top:2px;">!</span>
+                    <span><b>Суть задания:</b> Отметь в чек-листе готовые пункты и выбери одно из 3 действий.</span>
+                </div>
+                <div class="neo-box" style="margin-bottom: 0; padding: 10px;">
+                    <span class="badge-type">Кейс 2ГИС #${task.id}</span>
+                    <h3 style="margin-bottom: 8px; font-size: 14px;">${task.title}</h3>
+                    <p style="font-size: 11px; margin-bottom: 10px; font-weight: 500;">${task.desc}</p>
+                    
+                    <div class="checklist-container">
+                        <b style="font-size: 11px; display:block; margin-bottom:6px;">Проверь критерии входного контроля:</b>
+                        
+                        <div class="checklist-item" id="item_goal">
+                            <input type="checkbox" id="chk_goal" aria-label="Понятна бизнес-цель">
+                            <div>
+                                <label for="chk_goal"><b>1. Понятна бизнес-цель</b></label>
+                                <div class="hint" id="hint_goal"></div>
+                            </div>
+                        </div>
+
+                        <div class="checklist-item" id="item_data">
+                            <input type="checkbox" id="chk_data" aria-label="Есть все вводные">
+                            <div>
+                                <label for="chk_data"><b>2. Есть все вводные/Figma/API</b></label>
+                                <div class="hint" id="hint_data"></div>
+                            </div>
+                        </div>
+
+                        <div class="checklist-item" id="item_deps">
+                            <input type="checkbox" id="chk_deps" aria-label="Известны зависимости">
+                            <div>
+                                <label for="chk_deps"><b>3. Известны зависимости</b></label>
+                                <div class="hint" id="hint_deps"></div>
+                            </div>
+                        </div>
+
+                        <div class="checklist-item" id="item_accept">
+                            <input type="checkbox" id="chk_accept" aria-label="Понятны критерии приёмки">
+                            <div>
+                                <label for="chk_accept"><b>4. Понятны критерии приёмки</b></label>
+                                <div class="hint" id="hint_accept"></div>
+                            </div>
+                        </div>
+
+                        <div class="checklist-item" id="item_estimation">
+                            <input type="checkbox" id="chk_estimation" aria-label="Есть оценка команды">
+                            <div>
+                                <label for="chk_estimation"><b>5. Есть оценка команды (SP/часы)</b></label>
+                                <div class="hint" id="hint_estimation"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p style="font-weight: 700; font-size: 11px; margin-top: 8px;">Выбери управленческое решение:</p>
+                    <div class="action-btns">
+                        <button class="neo-btn" id="btn_sprint" onclick="handleStage1Action('sprint')"><span class="neo-sticker teal" style="width:20px; height:20px; font-size:12px; margin-right:4px;">✔</span> Взять в спринт</button>
+                        <button class="neo-btn" id="btn_blocked" onclick="handleStage1Action('blocked')"><span class="neo-sticker yellow" style="width:20px; height:20px; font-size:12px; margin-right:4px;">⏸</span> В Blocked & Разведка</button>
+                        <button class="neo-btn" id="btn_reject" onclick="handleStage1Action('reject')"><span class="neo-sticker red" style="width:20px; height:20px; font-size:12px; margin-right:4px;">✕</span> Отклонить до прояснения</button>
+                    </div>
+
+                    <div id="stage1-feedback" class="feedback-box"></div>
+
+                    <button class="neo-btn neo-btn-action hidden" id="next-task-btn" onclick="nextStage1Task()" style="margin-top: 10px; width: 100%;">
+                        ${state.stage1Index < stage1Data.length - 1 ? 'Следующая задача ➔' : 'Завершить 1 этап и перейти ко 2-му ➔'}
+                    </button>
+                </div>
+            `;
+
+            if (savedAns) {
+                restoreStage1Answer(task, savedAns);
+            }
+        }
+
+        function handleStage1Action(userAction) {
+            const task = stage1Data[state.stage1Index];
+            const keys = ['goal', 'data', 'deps', 'accept', 'estimation'];
+            let checklistCorrect = true;
+            const userChecklistState = {};
+
+            keys.forEach(key => {
+                const itemEl = document.getElementById(`item_${key}`);
+                const chk = document.getElementById(`chk_${key}`);
+                const hintEl = document.getElementById(`hint_${key}`);
+                const expected = task.criteria[key].val;
+
+                userChecklistState[key] = chk.checked;
+                hintEl.innerText = task.criteria[key].hint;
+                hintEl.style.display = 'block';
+
+                if (expected) {
+                    itemEl.classList.add('item-correct-needed');
+                    if (!chk.checked) checklistCorrect = false;
+                } else {
+                    if (chk.checked) {
+                        itemEl.classList.add('item-wrong-needed');
+                        checklistCorrect = false;
+                    }
+                }
+                chk.disabled = true;
+            });
+
+            const actionCorrect = (userAction === task.correctAction);
+            const isFullCorrect = checklistCorrect && actionCorrect;
+
+            if (!state.stage1Answers[task.id]) {
+                if (!isFullCorrect) {
+                    state.health -= 10;
+                    state.errors.push(`Этап 1 (Задача "${task.title}"): Неточности в чек-листе или выборе действия.`);
+                }
+            }
+
+            state.stage1Answers[task.id] = { userAction, userChecklistState, isFullCorrect };
+            showStage1Feedback(task, isFullCorrect, checklistCorrect, actionCorrect);
+            updateStats();
+        }
+
+        function showStage1Feedback(task, isFullCorrect, checklistCorrect, actionCorrect) {
+            const feedbackEl = document.getElementById('stage1-feedback');
+            let feedbackHTML = `<b>Разбор решения:</b><br>${task.actionReason}<br><br>`;
+
+            if (isFullCorrect) {
+                feedbackHTML += `<b>Результат:</b> Отлично! Ты верно заполнил чек-лист и выбрал правильное действие.`;
+            } else if (!checklistCorrect && !actionCorrect) {
+                feedbackHTML += `<b>Результат:</b> Есть ошибки и в чек-листе, и в выборе действия. Обрати внимание на подсвеченные пункты — зелёным отмечено то, что должно быть выполнено, красным — то, что не должно быть отмечено.`;
+            } else if (!checklistCorrect) {
+                feedbackHTML += `<b>Результат:</b> Действие выбрано верно, но в чек-листе есть неточности. Посмотри на подсвеченные пункты для понимания.`;
+            } else {
+                feedbackHTML += `<b>Результат:</b> Чек-лист заполнен правильно, но выбрано неоптимальное управленческое решение. Сравни свой выбор с рекомендованным.`;
+            }
+
+            feedbackEl.innerHTML = feedbackHTML;
+            feedbackEl.style.display = 'block';
+
+            document.querySelectorAll('#stage1-task-container .action-btns .neo-btn').forEach(b => b.disabled = true);
+            document.getElementById('next-task-btn').classList.remove('hidden');
+        }
+
+        function restoreStage1Answer(task, savedAns) {
+            const keys = ['goal', 'data', 'deps', 'accept', 'estimation'];
+            keys.forEach(key => {
+                const chk = document.getElementById(`chk_${key}`);
+                const itemEl = document.getElementById(`item_${key}`);
+                const hintEl = document.getElementById(`hint_${key}`);
+                const expected = task.criteria[key].val;
+
+                chk.checked = savedAns.userChecklistState[key];
+                chk.disabled = true;
+                hintEl.innerText = task.criteria[key].hint;
+                hintEl.style.display = 'block';
+
+                if (expected) {
+                    itemEl.classList.add('item-correct-needed');
+                } else if (chk.checked) {
+                    itemEl.classList.add('item-wrong-needed');
+                }
+            });
+            showStage1Feedback(task, savedAns.isFullCorrect, true, savedAns.userAction === task.correctAction);
+        }
+
+        function prevStage1Task() {
+            if (state.stage1Index > 0) {
+                state.stage1Index--;
+                renderStage1Task();
+                updateStats();
+                scrollToSimulator();
+            }
+        }
+
+        function nextStage1Task() {
+            state.stage1Index++;
+            if (state.stage1Index < stage1Data.length) {
+                renderStage1Task();
+                updateStats();
+                scrollToSimulator();
+            } else {
+                state.stage = 2;
+                document.getElementById('stage-1').classList.add('hidden');
+                document.getElementById('stage-2').classList.remove('hidden');
+                updateStats();
+                scrollToSimulator();
+            }
+        }
+
+        function startStage2Tasks() {
+            document.getElementById('stage2-intro').classList.add('hidden');
+            document.getElementById('stage2-task-container').classList.remove('hidden');
+            renderStage2();
+            scrollToSimulator();
+        }
+
+        function showStage2Intro() {
+            document.getElementById('stage2-intro').classList.remove('hidden');
+            document.getElementById('stage2-task-container').classList.add('hidden');
+            document.getElementById('stage2-step-tag').innerText = 'Инструкция';
+            scrollToSimulator();
+        }
+
+        function renderStage2() {
+            const container = document.getElementById('stage2-tasks');
+            container.innerHTML = '';
+
+            stage2Data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'classifier-card';
+                card.id = `card_${item.id}`;
+                card.innerHTML = `
+                    <p style="font-size: 11px; margin-bottom: 6px;"><b>Событие:</b> "${item.title}"</p>
+                    <div class="select-group">
+                        <div>
+                            <label style="font-size: 10px; font-weight:700; display:block; margin-bottom:3px;">1. Сущность:</label>
+                            <select id="entity_${item.id}" onchange="onStage2SelectChange()" aria-label="Выберите сущность">
+                                <option value="">-- Выбери --</option>
+                                <option value="scope">Изменение скоупа (Хотелка)</option>
+                                <option value="risk">Риск</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size: 10px; font-weight:700; display:block; margin-bottom:3px;">2. Тип риска:</label>
+                            <select id="type_${item.id}" onchange="onStage2SelectChange()" aria-label="Выберите тип риска">
+                                <option value="none">-- Неприменимо --</option>
+                                <option value="technical">Технический</option>
+                                <option value="product">Продуктовый</option>
+                                <option value="team">Командный</option>
+                                <option value="external">Внешний</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size: 10px; font-weight:700; display:block; margin-bottom:3px;">3. Категория:</label>
+                            <select id="cat_${item.id}" onchange="onStage2SelectChange()" aria-label="Выберите категорию">
+                                <option value="none">-- Неприменимо --</option>
+                                <option value="foreseen">Предвиденный</option>
+                                <option value="unforeseen">Непредвиденный</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="inline-explain" id="explain_${item.id}"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function onStage2SelectChange() {
+            stage2Data.forEach(item => {
+                const entity = document.getElementById(`entity_${item.id}`).value;
+                const typeSel = document.getElementById(`type_${item.id}`);
+                const catSel = document.getElementById(`cat_${item.id}`);
+
+                if (entity === 'scope') {
+                    typeSel.value = 'none';
+                    catSel.value = 'none';
+                    typeSel.disabled = true;
+                    catSel.disabled = true;
+                } else if (entity === 'risk') {
+                    typeSel.disabled = false;
+                    catSel.disabled = false;
+                } else {
+                    typeSel.disabled = true;
+                    catSel.disabled = true;
+                }
+            });
+            checkStage2Completion();
+        }
+
+        function checkStage2Completion() {
+            let allFilled = true;
+            stage2Data.forEach(item => {
+                const entity = document.getElementById(`entity_${item.id}`).value;
+                const type = document.getElementById(`type_${item.id}`).value;
+                const category = document.getElementById(`cat_${item.id}`).value;
+
+                if (!entity) allFilled = false;
+                if (entity === 'risk' && (type === 'none' || category === 'none')) {
+                    allFilled = false;
+                }
+            });
+
+            const checkBtn = document.getElementById('check-stage2-btn');
+            if (allFilled) {
+                checkBtn.classList.remove('hidden');
+            } else {
+                checkBtn.classList.add('hidden');
+            }
+        }
+
+        function processStage2Results() {
+            let hasErrors = false;
+
+            stage2Data.forEach(item => {
+                const entitySel = document.getElementById(`entity_${item.id}`);
+                const typeSel = document.getElementById(`type_${item.id}`);
+                const catSel = document.getElementById(`cat_${item.id}`);
+                const card = document.getElementById(`card_${item.id}`);
+                const explainEl = document.getElementById(`explain_${item.id}`);
+
+                const entity = entitySel.value;
+                const type = typeSel.value;
+                const category = catSel.value;
+
+                const isScopeCorrect = item.isScopeChange ? (entity === 'scope') : (entity === 'risk');
+                const isTypeCorrect = item.isScopeChange ? true : (type === item.type);
+                const isCatCorrect = item.isScopeChange ? true : (category === item.category);
+
+                const allCorrect = isScopeCorrect && isTypeCorrect && isCatCorrect;
+                if (!allCorrect) hasErrors = true;
+
+                // Подсветка сущности
+                entitySel.classList.remove('select-correct', 'select-wrong');
+                entitySel.classList.add(isScopeCorrect ? 'select-correct' : 'select-wrong');
+
+                // Подсветка типа и категории
+                if (item.isScopeChange) {
+                    typeSel.classList.remove('select-correct', 'select-wrong');
+                    catSel.classList.remove('select-correct', 'select-wrong');
+                    typeSel.classList.add('select-neutral');
+                    catSel.classList.add('select-neutral');
+                } else {
+                    typeSel.classList.remove('select-correct', 'select-wrong', 'select-neutral');
+                    catSel.classList.remove('select-correct', 'select-wrong', 'select-neutral');
+                    typeSel.classList.add(isTypeCorrect ? 'select-correct' : 'select-wrong');
+                    catSel.classList.add(isCatCorrect ? 'select-correct' : 'select-wrong');
+                }
+
+                // Подсветка карточки
+                card.classList.remove('card-correct', 'card-wrong');
+                card.classList.add(allCorrect ? 'card-correct' : 'card-wrong');
+
+                // Встроенное объяснение
+                const stickerHTML = allCorrect
+                    ? `<span class="neo-sticker teal" style="width:22px; height:22px; font-size:13px; margin-right:6px; box-shadow: 2px 2px 0px #145044;">✔</span>`
+                    : `<span class="neo-sticker red" style="width:22px; height:22px; font-size:13px; margin-right:6px; box-shadow: 2px 2px 0px #000;">✕</span>`;
+
+                explainEl.className = 'inline-explain ' + (allCorrect ? 'explain-correct' : 'explain-wrong');
+                explainEl.style.display = 'block';
+                explainEl.innerHTML = `${stickerHTML}<b>${allCorrect ? 'Верно!' : 'Неверно.'}</b> ${item.explain}`;
+
+                entitySel.disabled = true;
+                typeSel.disabled = true;
+                catSel.disabled = true;
+            });
+
+            if (hasErrors && !state.stage2Evaluated) {
+                state.health -= 15;
+                state.errors.push('Этап 2: Были допущены неточности при классификации рисков и изменений скоупа.');
+            }
+            state.stage2Evaluated = true;
+
+            document.getElementById('check-stage2-btn').classList.add('hidden');
+            document.getElementById('to-stage3-btn').classList.remove('hidden');
+            updateStats();
+        }
+
+        function goToStage3() {
+            state.stage = 3;
+            document.getElementById('stage-2').classList.add('hidden');
+            document.getElementById('stage-3').classList.remove('hidden');
+            updateStats();
+            scrollToSimulator();
+        }
+
+        function startStage3Tasks() {
+            document.getElementById('stage3-intro').classList.add('hidden');
+            document.getElementById('stage3-task-container').classList.remove('hidden');
+            renderStage3Scenario();
+            scrollToSimulator();
+        }
+
+        function showStage3Intro() {
+            document.getElementById('stage3-intro').classList.remove('hidden');
+            document.getElementById('stage3-task-container').classList.add('hidden');
+            document.getElementById('stage3-step-tag').innerText = 'Инструкция';
+            scrollToSimulator();
+        }
+
+        function renderStage3Scenario() {
+            const container = document.getElementById('stage3-task-container');
+            const scenario = stage3Data[state.stage3Index];
+            document.getElementById('stage3-step-tag').innerText = `Сценарий ${state.stage3Index + 1} из ${stage3Data.length}`;
+
+            const savedAns = state.stage3Answers[scenario.id];
+
+            let navBackBtn = state.stage3Index > 0 
+                ? `<button class="neo-btn neo-btn-nav" onclick="prevStage3Scenario()">← Предыдущий сценарий</button>` 
+                : `<button class="neo-btn neo-btn-nav" onclick="showStage3Intro()">← Назад к инструкции</button>`;
+
+            let optionsHTML = '';
+            scenario.options.forEach((opt, idx) => {
+                optionsHTML += `
+                    <button class="neo-btn" id="opt_btn_${opt.id}" style="text-align: left; margin-bottom: 8px; width: 100%; white-space: normal; font-size: 11px;" onclick="handleStage3Choice('${opt.id}')">
+                        Вариант ${idx + 1}: ${opt.text}
+                    </button>
+                `;
+            });
+
+            container.innerHTML = `
+                ${navBackBtn}
+                <div class="summary-reminder">
+                    <span class="neo-sticker yellow" style="width:20px; height:20px; font-size:12px; margin-right:4px; margin-top:2px;">!</span>
+                    <span><b>Суть задания:</b> Изучи возникший кризис и выбери вариант управления ситуацией.</span>
+                </div>
+                <div class="neo-box" style="margin-bottom: 0; padding: 10px;">
+                    <h3 style="margin-bottom: 8px; font-size: 14px; display:flex; align-items:center;">${scenario.title}</h3>
+                    <p style="margin-bottom: 10px; font-size: 11px; font-weight: 500;">${scenario.desc}</p>
+                    
+                    <div style="display: flex; flex-direction: column;">
+                        ${optionsHTML}
+                    </div>
+
+                    <div id="sim-feedback" class="feedback-box"></div>
+
+                    <button class="neo-btn neo-btn-action hidden" id="next-scenario-btn" onclick="nextStage3Scenario()" style="margin-top: 10px; width: 100%;">
+                        ${state.stage3Index < stage3Data.length - 1 ? 'Следующий сценарий ➔' : 'Завершить симуляцию и посмотреть итоги ➔'}
+                    </button>
+                </div>
+            `;
+
+            if (savedAns) {
+                restoreStage3Answer(scenario, savedAns);
+            }
+        }
+
+        function handleStage3Choice(optionId) {
+            const scenario = stage3Data[state.stage3Index];
+            const choice = scenario.options.find(o => o.id === optionId);
+
+            if (!state.stage3Answers[scenario.id]) {
+                if (!choice.correct) {
+                    state.health -= choice.hpPen;
+                    state.sp -= choice.spPen;
+                    state.errors.push(`Этап 3 (${scenario.title}): Выбран неоптимальный сценарий реагирования.`);
+                }
+            }
+
+            state.stage3Answers[scenario.id] = { optionId, choice };
+            showStage3Feedback(choice);
+            updateStats();
+        }
+
+        function showStage3Feedback(choice) {
+            const fbBox = document.getElementById('sim-feedback');
+            fbBox.style.display = 'block';
+            fbBox.innerHTML = `<b>Разбор последствий:</b><br>${choice.feedback}`;
+
+            const btns = document.querySelectorAll('#stage3-task-container .neo-btn:not(.neo-btn-nav):not(#next-scenario-btn)');
+            btns.forEach(b => b.disabled = true);
+            document.getElementById('next-scenario-btn').classList.remove('hidden');
+        }
+
+        function restoreStage3Answer(scenario, savedAns) {
+            showStage3Feedback(savedAns.choice);
+        }
+
+        function prevStage3Scenario() {
+            if (state.stage3Index > 0) {
+                state.stage3Index--;
+                renderStage3Scenario();
+                updateStats();
+                scrollToSimulator();
+            }
+        }
+
+        function nextStage3Scenario() {
+            state.stage3Index++;
+            if (state.stage3Index < stage3Data.length) {
+                renderStage3Scenario();
+                updateStats();
+                scrollToSimulator();
+            } else {
+                finishGame();
+            }
+        }
+
+        function finishGame() {
+            state.stage = 4;
+            document.getElementById('stage-3').classList.add('hidden');
+            document.getElementById('stage-4').classList.remove('hidden');
+
+            document.getElementById('final-health').innerText = Math.max(0, state.health);
+            document.getElementById('final-sp').innerText = Math.max(0, state.sp);
+
+            const errList = document.getElementById('feedback-errors');
+            errList.innerHTML = '';
+
+            if (state.errors.length === 0) {
+                errList.innerHTML = '<li>Великолепное прохождение! Ошибок не зафиксировано. Ты отлично ориентируешься в процессах управления рисками в 2ГИС.</li>';
+            } else {
+                state.errors.forEach(err => {
+                    const li = document.createElement('li');
+                    li.innerText = err;
+                    li.style.marginBottom = '4px';
+                    errList.appendChild(li);
+                });
+            }
+
+            updateStats();
+            scrollToSimulator();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStats();
+        });
+    </script>
+</body>
+</html>
